@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>ElectroScan AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:#edf4ff;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ padding:20px 6%;display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #1d2b40;
+}
+.logo{font-size:23px;font-weight:bold;color:#55baff}
+.logo span{color:white}
+.status{color:#65dca5;font-size:12px}
+main{max-width:1100px;margin:auto;padding:28px 18px}
+.intro{text-align:center;margin:20px 0 30px}
+.intro h1{font-size:30px;margin:0 0 12px}
+.intro p{color:#91a5bd;line-height:2;font-size:14px}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.panel{
+ background:#101a2a;border:1px solid #22334b;
+ border-radius:17px;padding:18px;
+}
+.panel h2{font-size:17px;margin:0 0 16px}
+.camera{
+ position:relative;background:#03070d;border-radius:12px;
+ overflow:hidden;aspect-ratio:4/3;
+ display:flex;align-items:center;justify-content:center;
+}
+video{width:100%;height:100%;object-fit:contain;display:none}
+.placeholder{color:#71849d;text-align:center;padding:20px}
+.placeholder div{font-size:42px;margin-bottom:12px}
+.scanline{
+ display:none;position:absolute;left:0;right:0;height:2px;
+ background:#35baff;box-shadow:0 0 15px #35baff;
+ animation:scan 2.5s linear infinite;
+}
+.scanning .scanline{display:block}
+@keyframes scan{
+ 0%{top:0}100%{top:100%}
+}
+.target{
+ display:none;position:absolute;inset:18%;
+ border:1px solid #35baff;border-radius:12px;
+ box-shadow:0 0 20px #168cff33;
+ pointer-events:none;
+}
+.scanning .target{display:block}
+.controls{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+button{
+ border:0;border-radius:10px;padding:13px 17px;
+ cursor:pointer;font-weight:bold;font-size:13px;
+}
+.primary{background:#168cff;color:white}
+.secondary{background:#25364d;color:#e5f1ff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.info{color:#8fa4bd;font-size:12px;line-height:2;margin-top:13px}
+.result{
+ background:#0b1422;border:1px solid #22334b;
+ padding:15px;border-radius:12px;margin-bottom:12px;
+}
+.result h3{margin:0 0 10px;font-size:15px}
+.result p{color:#91a5bd;font-size:13px;line-height:2;margin:5px 0}
+.tag{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#16334d;color:#61c4ff;font-size:11px;
+}
+.feature{
+ display:flex;gap:12px;align-items:center;
+ padding:13px 0;border-bottom:1px solid #22334b;
+ color:#bdcce0;font-size:13px;
+}
+footer{text-align:center;padding:30px;color:#62758e;font-size:12px}
+@media(max-width:750px){
+ .layout{grid-template-columns:1fr}
+ .intro h1{font-size:24px}
+ header{padding:17px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">ElectroScan <span>AI</span></div>
+ <div class="status">● سامانه آماده</div>
+</header>
+
+<main>
+ <section class="intro">
+  <h1>دستیار هوشمند شناسایی قطعات الکترونیکی</h1>
+  <p>قطعه الکترونیکی را مقابل دوربین قرار بده و فرایند اسکن را آغاز کن.</p>
+ </section>
+
+ <section class="layout">
+  <div class="panel">
+   <h2>📷 اسکن زنده قطعات</h2>
+
+   <div class="camera" id="cameraBox">
+    <div class="placeholder" id="placeholder">
+     <div>📷</div>
+     دوربین هنوز فعال نشده است
+    </div>
+    <video id="video" autoplay playsinline muted></video>
+    <div class="scanline"></div>
+    <div class="target"></div>
+   </div>
+
+   <div class="controls">
+    <button class="primary" id="startBtn">فعال‌سازی دوربین</button>
+    <button class="secondary" id="scanBtn" disabled>شروع اسکن</button>
+    <button class="secondary" id="stopBtn" disabled>توقف دوربین</button>
+   </div>
+
+   <p class="info" id="message">
+    برای شروع، دسترسی دوربین را تأیید کن.
+   </p>
+  </div>
+
+  <div class="panel">
+   <h2>🔬 نتیجه شناسایی</h2>
+
+   <div class="result">
+    <span class="tag">نسخه آزمایشی</span>
+    <h3 id="resultTitle">منتظر اسکن...</h3>
+    <p id="resultText">
+     هنوز مدل هوش مصنوعی به برنامه متصل نشده است.
+    </p>
+   </div>
+
+   <h2>قابلیت‌های سامانه</h2>
+   <div class="feature">🔍 اسکن زنده با دوربین</div>
+   <div class="feature">🧠 شناسایی هوشمند قطعات</div>
+   <div class="feature">📊 نمایش مشخصات فنی</div>
+   <div class="feature">📄 دسترسی به دیتاشیت</div>
+   <div class="feature">⚙️ بررسی عیب ظاهری</div>
+
+   <p class="info">
+    قابلیت‌های هوشمند پس از اتصال مدل تشخیص فعال خواهند شد.
+   </p>
+  </div>
+ </section>
+</main>
+
+<footer>
+ ElectroScan AI | طراحی و توسعه: پارسا
+</footer>
+
+<script>
+const video = document.getElementById("video");
+const cameraBox = document.getElementById("cameraBox");
+const placeholder = document.getElementById("placeholder");
+const startBtn = document.getElementById("startBtn");
+const scanBtn = document.getElementById("scanBtn");
+const stopBtn = document.getElementById("stopBtn");
+const message = document.getElementById("message");
+let stream = null;
+let scanning = false;
+
+startBtn.onclick = async () => {
+ try {
+  stream = await navigator.mediaDevices.getUserMedia({
+   video: { facingMode: "environment" },
+   audio: false
+  });
+
+  video.srcObject = stream;
+  video.style.display = "block";
+  placeholder.style.display = "none";
+
+  startBtn.disabled = true;
+  scanBtn.disabled = false;
+  stopBtn.disabled = false;
+  message.textContent = "دوربین فعال است. قطعه را مقابل دوربین قرار بده.";
+ } catch(error) {
+  message.textContent = "دسترسی به دوربین ممکن نشد. مجوز دوربین مرورگر را بررسی کن.";
+ }
+};
+
+scanBtn.onclick = () => {
+ if (!stream) return;
+
+ scanning = !scanning;
+ cameraBox.classList.toggle("scanning", scanning);
+
+ if(scanning) {
+  scanBtn.textContent = "توقف اسکن";
+  message.textContent = "افکت اسکن فعال است؛ مدل تشخیص هنوز متصل نشده.";
+  document.getElementById("resultTitle").textContent = "در انتظار مدل هوش مصنوعی";
+  document.getElementById("resultText").textContent =
+   "این نسخه فقط تصویر دوربین و افکت اسکن را نمایش می‌دهد و هنوز قطعه‌ای را شناسایی نمی‌کند.";
+ } else {
+  scanBtn.textContent = "شروع اسکن";
+  message.textContent = "اسکن متوقف شد.";
+ }
+};
+
+stopBtn.onclick = () => {
+ if(stream) {
+  stream.getTracks().forEach(track => track.stop());
+  stream = null;
+ }
+
+ video.srcObject = null;
+ video.style.display = "none";
+ placeholder.style.display = "block";
+ cameraBox.classList.remove("scanning");
+ scanning = false;
+
+ startBtn.disabled = false;
+ scanBtn.disabled = true;
+ stopBtn.disabled = true;
+ scanBtn.textContent = "شروع اسکن";
+ message.textContent = "دوربین متوقف شد.";
+};
+</script>
+</body>
+</html>
