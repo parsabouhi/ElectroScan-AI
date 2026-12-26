@@ -6,408 +6,361 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ElectroScan AI</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#080e19;color:#eaf3ff;
-  font-family:Tahoma,Arial,sans-serif;padding:20px;
-}
+body{margin:0;background:#080e19;color:#eaf3ff;font-family:Tahoma,Arial,sans-serif;padding:20px}
 .container{max-width:900px;margin:auto}
 header{text-align:center;padding:20px}
 h1{color:#38aaff;font-size:30px}
 .subtitle{color:#9eb4cc}
-.card{
-  background:#111d2e;border:1px solid #203957;
-  border-radius:16px;padding:20px;margin:16px 0;
-}
+.card{background:#111d2e;border:1px solid #203957;border-radius:16px;padding:20px;margin:16px 0}
 h2{font-size:19px;color:#58baff;margin-top:0}
-video{
-  width:100%;max-height:380px;background:#000;
-  border-radius:12px;object-fit:contain;
-}
-button{
-  background:#087bd2;color:white;border:0;
-  padding:12px 18px;border-radius:9px;
-  cursor:pointer;font-size:14px;margin:5px;
-}
+video{width:100%;max-height:380px;background:#000;border-radius:12px;object-fit:contain}
+button{background:#087bd2;color:white;border:0;padding:12px 18px;border-radius:9px;cursor:pointer;font-size:14px;margin:5px}
 button.secondary{background:#263b55}
 button.green{background:#168653}
-button.red{background:#a83c45}
-input,textarea{
-  width:100%;background:#081321;color:white;
-  border:1px solid #31516f;border-radius:9px;
-  padding:12px;margin:7px 0;font-size:15px;
-}
+input,textarea{width:100%;background:#081321;color:white;border:1px solid #31516f;border-radius:9px;padding:12px;margin:7px 0;font-size:15px}
 textarea{min-height:75px;resize:vertical}
 label{display:block;color:#b9cce0;margin-top:12px}
-.result{
-  background:#091827;border:1px solid #28547a;
-  border-radius:12px;padding:15px;margin-top:12px;
-}
+.result{background:#091827;border:1px solid #28547a;border-radius:12px;padding:15px;margin-top:12px}
 .status{color:#65c5ff;min-height:24px;margin:10px 0}
 .small{font-size:12px;color:#91a9c2;line-height:1.9}
 .hidden{display:none}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
 </style>
 </head>
-
 <body>
 <div class="container">
 
 <header>
-  <h1>ElectroScan AI</h1>
-  <div class="subtitle">سامانه شناسایی قطعات الکترونیکی</div>
-  <p class="small">طراح: پارسا</p>
+<h1>ElectroScan AI</h1>
+<div class="subtitle">سامانه شناسایی قطعات الکترونیکی</div>
+<p class="small">طراح: پارسا</p>
 </header>
 
 <section class="card">
-  <h2>📷 اسکن قطعه</h2>
-  <video id="video" autoplay playsinline></video>
-  <canvas id="canvas" class="hidden"></canvas>
-
-  <div class="actions">
-    <button onclick="startCamera()">فعال‌کردن دوربین</button>
-    <button onclick="scanPart()">شروع اسکن</button>
-    <button class="secondary" onclick="stopCamera()">توقف دوربین</button>
-  </div>
-
-  <div id="status" class="status">برای شروع، دوربین را فعال کن.</div>
-  <p class="small">قطعه را در نور مناسب قرار بده و نوشته روی آن را تا حد امکان واضح نگه دار.</p>
+<h2>📷 اسکن قطعه</h2>
+<video id="video" autoplay playsinline></video>
+<canvas id="canvas" class="hidden"></canvas>
+<div class="actions">
+<button onclick="startCamera()">فعال‌کردن دوربین</button>
+<button onclick="scanPart()">شروع اسکن</button>
+<button class="secondary" onclick="stopCamera()">توقف دوربین</button>
+</div>
+<div id="status" class="status">برای شروع، دوربین را فعال کن.</div>
+<p class="small">قطعه را در نور مناسب قرار بده و نوشته روی آن را واضح نگه دار.</p>
 </section>
 
 <section class="card">
-  <h2>🔎 ورود دستی نوشته قطعه</h2>
-  <input id="manualCode" placeholder="مثلاً LM358 یا 1N4007">
-  <button onclick="searchManual()">جست‌وجوی قطعه</button>
+<h2>🔎 ورود دستی نوشته قطعه</h2>
+<input id="manualCode" placeholder="مثلاً TIP41C یا LM358">
+<button onclick="searchManual()">جست‌وجوی قطعه</button>
 </section>
 
 <section class="card">
-  <h2>📋 نتیجه شناسایی</h2>
-  <div id="result" class="result">
-    هنوز قطعه‌ای شناسایی نشده است.
-  </div>
+<h2>📋 نتیجه شناسایی</h2>
+<div id="result" class="result">هنوز قطعه‌ای شناسایی نشده است.</div>
 </section>
 
 <section class="card">
-  <h2>✏️ اصلاح نوشته یا افزودن قطعه</h2>
-  <p class="small">
-    اگر دوربین نوشته را اشتباه خواند، کد صحیح را وارد کن.
-    اگر قطعه در بانک نبود، می‌توانی اطلاعاتش را اضافه کنی.
-  </p>
+<h2>✏️ اصلاح نوشته یا افزودن قطعه</h2>
+<p class="small">اگر دوربین نوشته را اشتباه خواند، کد صحیح را وارد کن. اگر قطعه در بانک نبود، اطلاعاتش را اضافه کن.</p>
 
-  <label>کد صحیح قطعه</label>
-  <input id="editCode" placeholder="مثلاً NE555">
+<label>کد قطعه</label>
+<input id="editCode" placeholder="مثلاً TIP41C">
+<label>نام قطعه</label>
+<input id="partName" placeholder="نام قطعه">
+<label>نوع قطعه</label>
+<input id="partType" placeholder="نوع قطعه">
+<label>کاربرد</label>
+<textarea id="partUse" placeholder="کاربرد قطعه"></textarea>
+<label>مشخصات فنی</label>
+<textarea id="partSpecs" placeholder="مشخصات فنی قطعه"></textarea>
 
-  <label>نام قطعه</label>
-  <input id="partName" placeholder="مثلاً آی‌سی تایمر">
-
-  <label>نوع قطعه</label>
-  <input id="partType" placeholder="مثلاً مدار مجتمع">
-
-  <label>کاربرد</label>
-  <textarea id="partUse" placeholder="کاربرد این قطعه چیست؟"></textarea>
-
-  <label>مشخصات فنی</label>
-  <textarea id="partSpecs" placeholder="مشخصات فنی قطعه"></textarea>
-
-  <div class="actions">
-    <button class="green" onclick="savePart()">ذخیره قطعه در بانک</button>
-    <button class="secondary" onclick="useCorrection()">جست‌وجو با نوشته اصلاح‌شده</button>
-  </div>
-  <p class="small">قطعاتی که اضافه می‌کنی در همین مرورگر ذخیره می‌شوند.</p>
+<div class="actions">
+<button class="green" onclick="savePart()">ذخیره قطعه در بانک</button>
+<button class="secondary" onclick="useCorrection()">جست‌وجو با نوشته اصلاح‌شده</button>
+</div>
+<p class="small">قطعاتی که اضافه می‌کنی در همین مرورگر ذخیره می‌شوند.</p>
 </section>
 
 <section class="card">
-  <h2>🗃️ بانک قطعات</h2>
-  <div id="databaseCount" class="small"></div>
-  <input id="databaseSearch" placeholder="جست‌وجو در بانک قطعات..." oninput="showDatabase()">
-  <div id="databaseList"></div>
+<h2>🗃️ بانک قطعات</h2>
+<div id="databaseCount" class="small"></div>
+<input id="databaseSearch" placeholder="جست‌وجو در بانک قطعات..." oninput="showDatabase()">
+<div id="databaseList"></div>
 </section>
 
 <footer class="small" style="text-align:center;padding:20px">
-  ElectroScan AI — نسخه اولیه
-  <br>
-  تشخیص نهایی باید با دیتاشیت و بررسی فنی تأیید شود.
+ElectroScan AI — نسخه اولیه
+<br>طراحی و توسعه: پارسا
 </footer>
-
 </div>
 
 <script>
 const defaultParts = {
-  "LM358":{
-    name:"آی‌سی تقویت‌کننده عملیاتی LM358",
-    type:"مدار مجتمع (IC)",
-    use:"تقویت و پردازش سیگنال‌های الکتریکی",
-    specs:"دارای دو تقویت‌کننده عملیاتی در یک بسته‌بندی. مشخصات دقیق به سازنده و نسخه قطعه بستگی دارد."
-  },
-  "1N4007":{
-    name:"دیود یکسوساز 1N4007",
-    type:"دیود",
-    use:"یکسوسازی جریان متناوب در مدارهای الکترونیکی",
-    specs:"دیود یکسوساز عمومی. برای مقادیر دقیق ولتاژ و جریان باید دیتاشیت سازنده بررسی شود."
-  },
-  "NE555":{
-    name:"آی‌سی تایمر NE555",
-    type:"مدار مجتمع (IC)",
-    use:"ساخت مدارهای زمان‌سنج، پالس و نوسان‌ساز",
-    specs:"تایمر عمومی با حالت‌های کاری مختلف؛ مشخصات دقیق به سازنده بستگی دارد."
-  },
-  "7805":{
-    name:"رگولاتور ولتاژ 7805",
-    type:"رگولاتور",
-    use:"تثبیت ولتاژ خروجی در حدود ۵ ولت",
-    specs:"رگولاتور خطی مثبت؛ جریان و شرایط کاری به مدل و سازنده بستگی دارد."
-  },
-  "BC547":{
-    name:"ترانزیستور BC547",
-    type:"ترانزیستور NPN",
-    use:"تقویت و سوئیچ‌کردن سیگنال",
-    specs:"ترانزیستور سیگنال کوچک NPN؛ پایه‌ها و حدود مجاز را از دیتاشیت بررسی کن."
-  },
-  "2N2222":{
-    name:"ترانزیستور 2N2222",
-    type:"ترانزیستور NPN",
-    use:"تقویت و سوئیچ‌کردن",
-    specs:"ترانزیستور عمومی NPN؛ مشخصات دقیق به نسخه و سازنده بستگی دارد."
-  },
-  "LED":{
-    name:"دیود نورافشان LED",
-    type:"دیود",
-    use:"تولید نور",
-    specs:"رنگ، ولتاژ و جریان کاری به مدل LED بستگی دارد."
-  },
-  "ATMEGA328P":{
-    name:"میکروکنترلر ATmega328P",
-    type:"میکروکنترلر",
-    use:"اجرای برنامه‌های کنترلی و پردازش ورودی و خروجی",
-    specs:"میکروکنترلر ۸ بیتی؛ برای جزئیات پایه‌ها و حافظه به دیتاشیت مراجعه شود."
-  }
+"LM358":{
+name:"آی‌سی تقویت‌کننده عملیاتی LM358",
+type:"مدار مجتمع (IC)",
+use:"تقویت و پردازش سیگنال‌های الکتریکی",
+specs:"دارای دو تقویت‌کننده عملیاتی در یک بسته‌بندی. مشخصات دقیق به سازنده بستگی دارد."
+},
+"1N4007":{
+name:"دیود یکسوساز 1N4007",
+type:"دیود",
+use:"یکسوسازی جریان متناوب",
+specs:"دیود یکسوساز عمومی. مقادیر دقیق را از دیتاشیت سازنده بررسی کن."
+},
+"NE555":{
+name:"آی‌سی تایمر NE555",
+type:"مدار مجتمع (IC)",
+use:"ساخت مدارهای زمان‌سنج، پالس و نوسان‌ساز",
+specs:"تایمر عمومی با حالت‌های کاری مختلف."
+},
+"7805":{
+name:"رگولاتور ولتاژ 7805",
+type:"رگولاتور",
+use:"تثبیت ولتاژ خروجی در حدود ۵ ولت",
+specs:"رگولاتور خطی مثبت؛ جریان مجاز به مدل و شرایط کاری بستگی دارد."
+},
+"BC547":{
+name:"ترانزیستور BC547",
+type:"ترانزیستور NPN",
+use:"تقویت و سوئیچ‌کردن سیگنال",
+specs:"ترانزیستور سیگنال کوچک NPN."
+},
+"2N2222":{
+name:"ترانزیستور 2N2222",
+type:"ترانزیستور NPN",
+use:"تقویت و سوئیچ‌کردن",
+specs:"ترانزیستور عمومی NPN؛ مشخصات به نسخه و سازنده بستگی دارد."
+},
+"LED":{
+name:"دیود نورافشان LED",
+type:"دیود",
+use:"تولید نور",
+specs:"رنگ، ولتاژ و جریان کاری به مدل LED بستگی دارد."
+},
+"ATMEGA328P":{
+name:"میکروکنترلر ATmega328P",
+type:"میکروکنترلر",
+use:"اجرای برنامه‌های کنترلی و پردازش ورودی و خروجی",
+specs:"میکروکنترلر ۸ بیتی؛ برای جزئیات به دیتاشیت مراجعه شود."
+},
+"TIP41C":{
+name:"ترانزیستور قدرت TIP41C",
+type:"ترانزیستور قدرت NPN",
+use:"تقویت سیگنال و سوئیچ‌کردن جریان در مدارهای الکترونیکی",
+specs:"بسته‌بندی رایج TO-220، حداکثر ولتاژ کلکتور به امیتر ۱۰۰ ولت و حداکثر جریان کلکتور ۶ آمپر. مقادیر دقیق و شرایط کاری را با دیتاشیت سازنده تطبیق بده."
+}
 };
 
 function loadCustomParts(){
-  try{
-    return JSON.parse(localStorage.getItem("electroscan_parts") || "{}");
-  }catch(e){return {};}
+try{return JSON.parse(localStorage.getItem("electroscan_parts")||"{}")}
+catch(e){return {}}
 }
+let customParts=loadCustomParts();
+let stream=null;
 
-let customParts = loadCustomParts();
-let stream = null;
-let lastOCR = "";
-
-function allParts(){
-  return {...defaultParts,...customParts};
-}
+function allParts(){return {...defaultParts,...customParts}}
 
 function normalizeCode(value){
-  return value.toUpperCase()
-    .replace(/[\s\-_.]/g,"")
-    .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-    .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+return value.toUpperCase()
+.replace(/[\s\-_.]/g,"")
+.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
 }
 
 function setStatus(message){
-  document.getElementById("status").textContent=message;
+document.getElementById("status").textContent=message;
 }
 
 async function startCamera(){
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:"environment"},
-      audio:false
-    });
-    document.getElementById("video").srcObject=stream;
-    setStatus("دوربین فعال شد.");
-  }catch(error){
-    setStatus("دسترسی به دوربین ممکن نشد. مجوز دوربین را بررسی کن.");
-  }
+try{
+stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:"environment"},audio:false
+});
+document.getElementById("video").srcObject=stream;
+setStatus("دوربین فعال شد.");
+}catch(error){
+setStatus("دسترسی به دوربین ممکن نشد. مجوز دوربین را بررسی کن.");
+}
 }
 
 function stopCamera(){
-  if(stream){
-    stream.getTracks().forEach(track=>track.stop());
-    stream=null;
-  }
-  document.getElementById("video").srcObject=null;
-  setStatus("دوربین متوقف شد.");
+if(stream){
+stream.getTracks().forEach(track=>track.stop());
+stream=null;
+}
+document.getElementById("video").srcObject=null;
+setStatus("دوربین متوقف شد.");
 }
 
 async function scanPart(){
-  const video=document.getElementById("video");
-  const canvas=document.getElementById("canvas");
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
 
-  if(!video.srcObject){
-    setStatus("اول دوربین را فعال کن.");
-    return;
-  }
+if(!video.srcObject){
+setStatus("اول دوربین را فعال کن.");
+return;
+}
+if(!video.videoWidth){
+setStatus("تصویر دوربین هنوز آماده نیست.");
+return;
+}
 
-  if(!video.videoWidth){
-    setStatus("تصویر دوربین هنوز آماده نیست.");
-    return;
-  }
+const context=canvas.getContext("2d");
+canvas.width=video.videoWidth;
+canvas.height=video.videoHeight;
+context.drawImage(video,0,0,canvas.width,canvas.height);
 
-  const context=canvas.getContext("2d");
-  canvas.width=video.videoWidth;
-  canvas.height=video.videoHeight;
-  context.drawImage(video,0,0,canvas.width,canvas.height);
+setStatus("در حال خواندن نوشته روی قطعه...");
 
-  setStatus("در حال خواندن نوشته روی قطعه...");
+try{
+if(!window.Tesseract)throw new Error("OCR unavailable");
+const result=await Tesseract.recognize(canvas,"eng");
+const text=result.data.text.trim();
 
-  try{
-    if(!window.Tesseract){
-      throw new Error("OCR library unavailable");
-    }
+document.getElementById("editCode").value=text;
+setStatus("خواندن نوشته تمام شد. در حال جست‌وجو...");
 
-    const result=await Tesseract.recognize(canvas,"eng");
-    const text=result.data.text.trim();
-    lastOCR=text;
-
-    document.getElementById("editCode").value=text;
-    setStatus("خواندن نوشته تمام شد. در حال جست‌وجو...");
-
-    const found=findPart(text);
-
-    if(found){
-      showPart(found.code,found.part,result.data.confidence);
-      setStatus("قطعه در بانک اطلاعاتی پیدا شد.");
-    }else{
-      document.getElementById("result").innerHTML=
-        "<b>قطعه پیدا نشد.</b><br><br>"+
-        "متن خوانده‌شده از تصویر:<br><b>"+escapeHTML(text || "متنی خوانده نشد")+"</b><br><br>"+
-        "اگر متن اشتباه است، کد صحیح را در بخش اصلاح وارد کن.";
-      document.getElementById("editCode").focus();
-      setStatus("لطفاً نوشته را بررسی یا اصلاح کن.");
-    }
-
-  }catch(error){
-    setStatus("خطا در اجرای OCR. اتصال اینترنت و بارگذاری کتابخانه را بررسی کن.");
-  }
+const found=findPart(text);
+if(found){
+showPart(found.code,found.part,result.data.confidence);
+setStatus("قطعه در بانک اطلاعاتی پیدا شد.");
+}else{
+document.getElementById("result").innerHTML=
+"<b>قطعه پیدا نشد.</b><br><br>متن خوانده‌شده:<br><b>"+
+escapeHTML(text||"متنی خوانده نشد")+
+"</b><br><br>اگر متن اشتباه است، کد صحیح را در بخش اصلاح وارد کن.";
+setStatus("لطفاً نوشته را بررسی یا اصلاح کن.");
+}
+}catch(error){
+setStatus("خطا در اجرای OCR. اتصال اینترنت و بارگذاری کتابخانه را بررسی کن.");
+}
 }
 
 function findPart(text){
-  const parts=allParts();
-  const normalized=normalizeCode(text);
-
-  for(const code of Object.keys(parts)){
-    if(normalized.includes(normalizeCode(code))){
-      return {code,part:parts[code]};
-    }
-  }
-  return null;
+const parts=allParts();
+const normalized=normalizeCode(text);
+for(const code of Object.keys(parts)){
+if(normalized.includes(normalizeCode(code))){
+return {code,part:parts[code]};
+}
+}
+return null;
 }
 
 function searchManual(){
-  const code=document.getElementById("manualCode").value.trim();
-  if(!code)return;
-
-  const found=findPart(code);
-  if(found){
-    showPart(found.code,found.part,null);
-    setStatus("قطعه پیدا شد.");
-  }else{
-    document.getElementById("editCode").value=code;
-    document.getElementById("result").innerHTML=
-      "این کد در بانک فعلی وجود ندارد.<br>می‌توانی اطلاعات قطعه را در بخش پایین اضافه کنی.";
-    setStatus("قطعه پیدا نشد.");
-  }
+const code=document.getElementById("manualCode").value.trim();
+if(!code)return;
+const found=findPart(code);
+if(found){
+showPart(found.code,found.part,null);
+setStatus("قطعه پیدا شد.");
+}else{
+document.getElementById("editCode").value=code;
+document.getElementById("result").innerHTML=
+"این کد در بانک فعلی وجود ندارد.<br>می‌توانی اطلاعات قطعه را اضافه کنی.";
+setStatus("قطعه پیدا نشد.");
+}
 }
 
 function useCorrection(){
-  const code=document.getElementById("editCode").value.trim();
-  if(!code)return;
-
-  const found=findPart(code);
-  if(found){
-    showPart(found.code,found.part,null);
-    setStatus("نوشته اصلاح‌شده پیدا شد.");
-  }else{
-    document.getElementById("result").innerHTML=
-      "کد واردشده هنوز در بانک وجود ندارد.<br>برای ثبت آن، نام و اطلاعات قطعه را وارد کن.";
-    setStatus("قطعه در بانک موجود نیست.");
-  }
+const code=document.getElementById("editCode").value.trim();
+if(!code)return;
+const found=findPart(code);
+if(found){
+showPart(found.code,found.part,null);
+setStatus("نوشته اصلاح‌شده پیدا شد.");
+}else{
+document.getElementById("result").innerHTML=
+"کد واردشده در بانک وجود ندارد.<br>برای ثبت آن، نام و اطلاعات قطعه را وارد کن.";
+setStatus("قطعه در بانک موجود نیست.");
+}
 }
 
 function showPart(code,part,confidence){
-  const confidenceText=confidence===null
-    ? "جست‌وجوی متنی"
-    : "اطمینان OCR از خواندن متن: "+Math.round(confidence)+" از ۱۰۰";
+const confidenceText=confidence===null?
+"جست‌وجوی متنی":
+"اطمینان OCR از خواندن متن: "+Math.round(confidence)+" از ۱۰۰";
 
-  document.getElementById("result").innerHTML=
-    "<h3>"+escapeHTML(part.name)+"</h3>"+
-    "<p><b>کد قطعه:</b> "+escapeHTML(code)+"</p>"+
-    "<p><b>نوع:</b> "+escapeHTML(part.type)+"</p>"+
-    "<p><b>کاربرد:</b> "+escapeHTML(part.use)+"</p>"+
-    "<p><b>مشخصات:</b> "+escapeHTML(part.specs)+"</p>"+
-    "<p class='small'>"+confidenceText+"</p>"+
-    "<p class='small'>این نتیجه بر اساس بانک اطلاعاتی برنامه است؛ درصد OCR به معنی اطمینان از هویت قطعه نیست.</p>";
+document.getElementById("result").innerHTML=
+"<h3>"+escapeHTML(part.name)+"</h3>"+
+"<p><b>کد قطعه:</b> "+escapeHTML(code)+"</p>"+
+"<p><b>نوع:</b> "+escapeHTML(part.type)+"</p>"+
+"<p><b>کاربرد:</b> "+escapeHTML(part.use)+"</p>"+
+"<p><b>مشخصات:</b> "+escapeHTML(part.specs)+"</p>"+
+"<p class='small'>"+confidenceText+"</p>"+
+"<p class='small'>درصد OCR به معنی اطمینان از هویت قطعه نیست.</p>";
 
-  document.getElementById("editCode").value=code;
-  document.getElementById("partName").value=part.name;
-  document.getElementById("partType").value=part.type;
-  document.getElementById("partUse").value=part.use;
-  document.getElementById("partSpecs").value=part.specs;
+document.getElementById("editCode").value=code;
+document.getElementById("partName").value=part.name;
+document.getElementById("partType").value=part.type;
+document.getElementById("partUse").value=part.use;
+document.getElementById("partSpecs").value=part.specs;
 }
 
 function savePart(){
-  const code=document.getElementById("editCode").value.trim().toUpperCase();
-  const name=document.getElementById("partName").value.trim();
-  const type=document.getElementById("partType").value.trim();
-  const use=document.getElementById("partUse").value.trim();
-  const specs=document.getElementById("partSpecs").value.trim();
+const code=document.getElementById("editCode").value.trim().toUpperCase();
+const name=document.getElementById("partName").value.trim();
+const type=document.getElementById("partType").value.trim();
+const use=document.getElementById("partUse").value.trim();
+const specs=document.getElementById("partSpecs").value.trim();
 
-  if(!code || !name || !type){
-    alert("کد، نام و نوع قطعه را وارد کن.");
-    return;
-  }
+if(!code||!name||!type){
+alert("کد، نام و نوع قطعه را وارد کن.");
+return;
+}
 
-  customParts[code]={name,type,use,specs};
+customParts[code]={name,type,use,specs};
 
-  try{
-    localStorage.setItem("electroscan_parts",JSON.stringify(customParts));
-    showPart(code,customParts[code],null);
-    showDatabase();
-    setStatus("قطعه با موفقیت در بانک این مرورگر ذخیره شد.");
-  }catch(error){
-    alert("ذخیره‌سازی انجام نشد. فضای ذخیره‌سازی مرورگر را بررسی کن.");
-  }
+try{
+localStorage.setItem("electroscan_parts",JSON.stringify(customParts));
+showPart(code,customParts[code],null);
+showDatabase();
+setStatus("قطعه با موفقیت در بانک این مرورگر ذخیره شد.");
+}catch(error){
+alert("ذخیره‌سازی انجام نشد. فضای مرورگر را بررسی کن.");
+}
 }
 
 function showDatabase(){
-  const parts=allParts();
-  const query=normalizeCode(document.getElementById("databaseSearch").value);
-  const list=document.getElementById("databaseList");
+const parts=allParts();
+const query=normalizeCode(document.getElementById("databaseSearch").value);
+const list=document.getElementById("databaseList");
 
-  const entries=Object.entries(parts).filter(([code,part])=>{
-    return normalizeCode(code).includes(query) ||
-      normalizeCode(part.name).includes(query);
-  });
+const entries=Object.entries(parts).filter(([code,part])=>
+normalizeCode(code).includes(query)||
+normalizeCode(part.name).includes(query)
+);
 
-  document.getElementById("databaseCount").textContent=
-    "تعداد قطعات موجود: "+Object.keys(parts).length;
+document.getElementById("databaseCount").textContent=
+"تعداد قطعات موجود: "+Object.keys(parts).length;
 
-  if(entries.length===0){
-    list.innerHTML="<p class='small'>قطعه‌ای پیدا نشد.</p>";
-    return;
-  }
+if(entries.length===0){
+list.innerHTML="<p class='small'>قطعه‌ای پیدا نشد.</p>";
+return;
+}
 
-  list.innerHTML=entries.map(([code,part])=>
-    "<div class='result'><b>"+escapeHTML(code)+"</b> — "+
-    escapeHTML(part.name)+
-    "<br><button class='secondary' onclick='selectPart(\""+
-    escapeHTML(code)+"\")'>نمایش اطلاعات</button></div>"
-  ).join("");
+list.innerHTML=entries.map(([code,part])=>
+"<div class='result'><b>"+escapeHTML(code)+"</b> — "+
+escapeHTML(part.name)+
+"<br><button class='secondary' onclick='selectPart(\""+
+escapeHTML(code)+"\")'>نمایش اطلاعات</button></div>"
+).join("");
 }
 
 function selectPart(code){
-  const part=allParts()[code];
-  if(part)showPart(code,part,null);
+const part=allParts()[code];
+if(part)showPart(code,part,null);
 }
 
 function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#039;"
-  })[char]);
+return String(value).replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#039;"
+})[char]);
 }
 
 showDatabase();
